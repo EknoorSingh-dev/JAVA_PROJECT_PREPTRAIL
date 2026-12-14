@@ -10,9 +10,7 @@ public class InterviewDao {
     public ArrayList<InterviewQuestion> loadQuestions() {
         ArrayList<InterviewQuestion> list = new ArrayList<>();
         if (!DatabaseManager.isConnected()) return list;
-        try (Connection con = DatabaseManager.getConnection();
-             Statement st = con.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM interview_questions ORDER BY id")) {
+        try (Connection con = DatabaseManager.getConnection(); Statement st = con.createStatement(); ResultSet rs = st.executeQuery("SELECT * FROM interview_questions ORDER BY id")) {
             while (rs.next()) {
                 list.add(new InterviewQuestion(rs.getInt("id"), InterviewType.valueOf(rs.getString("type")),
                         rs.getString("question"), rs.getString("keywords").split("\\|\\|")));
@@ -40,9 +38,7 @@ public class InterviewDao {
     public ArrayList<InterviewSession> loadSessions() {
         ArrayList<InterviewSession> list = new ArrayList<>();
         if (!DatabaseManager.isConnected()) return list;
-        try (Connection con = DatabaseManager.getConnection();
-             Statement st = con.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM interview_sessions ORDER BY id")) {
+        try (Connection con = DatabaseManager.getConnection(); Statement st = con.createStatement(); ResultSet rs = st.executeQuery("SELECT * FROM interview_sessions ORDER BY id")) {
             while (rs.next()) {
                 list.add(new InterviewSession(rs.getInt("id"), rs.getString("username"), InterviewType.valueOf(rs.getString("type")),
                         rs.getDouble("score"), rs.getString("taken_at"), rs.getString("details")));
@@ -66,7 +62,6 @@ public class InterviewDao {
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) s.setId(keys.getInt(1));
             }
-            System.out.println("[JDBC] interview session #" + s.getId() + " saved");
         } catch (SQLException e) {
             System.out.println("DB Save Session Error: " + e.getMessage());
         }

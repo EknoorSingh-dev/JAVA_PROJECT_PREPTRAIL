@@ -14,9 +14,14 @@ public class UserDao {
              ResultSet rs = st.executeQuery("SELECT * FROM users")) {
             while (rs.next()) {
                 String last = rs.getString("last_active");
-                User u = new User(rs.getString("username"), rs.getString("password"), rs.getString("role").equals("ADMIN"),
-                        rs.getInt("streak"), last == null || last.isEmpty() ? null : LocalDate.parse(last), rs.getInt("points"));
-                loadBookmarks(con, u);
+                User u = new User(rs.getString("username"), rs.getString("password"), "ADMIN".equals(rs.getString("role")),
+                        rs.getInt("streak"), (last == null || last.isEmpty()) ? null : LocalDate.parse(last), rs.getInt("points"));
+                try (PreparedStatement ps = con.prepareStatement("SELECT problem_id FROM bookmarks WHERE username = ? ORDER BY saved_at")) {
+                    ps.setString(1, u.getUsername());
+                    try (ResultSet b = ps.executeQuery()) {
+                        while (b.next()) u.getBookmarks().add(b.getInt("problem_id"));
+                    }
+                }
                 list.add(u);
             }
         } catch (SQLException e) {
@@ -25,19 +30,10 @@ public class UserDao {
         return list;
     }
 
-    private void loadBookmarks(Connection con, User u) throws SQLException {
-        try (PreparedStatement ps = con.prepareStatement("SELECT problem_id FROM bookmarks WHERE username = ? ORDER BY saved_at")) {
-            ps.setString(1, u.getUsername());
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) u.getBookmarks().add(rs.getInt("problem_id"));
-            }
-        }
-    }
-
     public void save(User u) {
         if (!DatabaseManager.isConnected()) return;
-        String sql = "INSERT INTO users (username, password, role, streak, last_active, points) "
-                + "VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE streak=?, last_active=?, points=?";
+        String sql = "INSERT INTO users (username, password, role, streak, last_active, points) VALUES (?, ?, ?, ?, ?, ?) "
+                + "ON DUPLICATE KEY UPDATE streak=?, last_active=?, points=?";
         try (Connection con = DatabaseManager.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             String last = u.getLastActive() == null ? null : u.getLastActive().toString();
             ps.setString(1, u.getUsername());
