@@ -2,6 +2,7 @@ package util;
 
 import java.io.*;
 import java.nio.file.*;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
@@ -10,9 +11,8 @@ import model.TestCase;
 
 public class CodeRunner {
     public static class RunResult {
-        public String status;
+        public String status, details;
         public int passed, total;
-        public String details;
 
         public RunResult(String status, int passed, int total, String details) {
             this.status = status;
@@ -25,9 +25,7 @@ public class CodeRunner {
     }
 
     public static RunResult runJava(String code, List<TestCase> cases) {
-        if (code == null || code.trim().isEmpty()) {
-            return new RunResult("COMPILE_ERROR", 0, cases.size(), "Empty code submitted.");
-        }
+        if (code == null || code.isBlank()) return new RunResult("COMPILE_ERROR", 0, cases.size(), "Empty code submitted.");
         String src = prepareSource(code);
         String className = detectClassName(src);
         Path dir = null;
@@ -37,14 +35,12 @@ public class CodeRunner {
             Files.writeString(javaFile, src);
 
             Process compile = new ProcessBuilder("javac", javaFile.toString()).directory(dir.toFile()).redirectErrorStream(true).start();
-            String compileOut = readAll(compile.getInputStream());
+            String compileOut = new String(compile.getInputStream().readAllBytes());
             if (!compile.waitFor(10, TimeUnit.SECONDS)) {
                 compile.destroyForcibly();
                 return new RunResult("COMPILE_ERROR", 0, cases.size(), "Compilation timed out.");
             }
-            if (compile.exitValue() != 0) {
-                return new RunResult("COMPILE_ERROR", 0, cases.size(), compileOut.trim());
-            }
+            if (compile.exitValue() != 0) return new RunResult("COMPILE_ERROR", 0, cases.size(), compileOut.trim());
 
             int passed = 0;
             String errStatus = null;
@@ -54,7 +50,6 @@ public class CodeRunner {
                 Process run = new ProcessBuilder("java", "-cp", dir.toString(), className).directory(dir.toFile()).redirectErrorStream(true).start();
                 try (OutputStream os = run.getOutputStream()) {
                     os.write((tc.getInputData() + "\n").getBytes());
-                    os.flush();
                 }
                 if (!run.waitFor(3, TimeUnit.SECONDS)) {
                     run.destroyForcibly();
@@ -62,7 +57,7 @@ public class CodeRunner {
                     if (errStatus == null) errStatus = "TIME_LIMIT";
                     continue;
                 }
-                String actual = readAll(run.getInputStream()).replace("\r\n", "\n").trim();
+                String actual = new String(run.getInputStream().readAllBytes()).replace("\r\n", "\n").trim();
                 String expected = tc.getExpectedOutput().replace("\r\n", "\n").trim();
                 if (run.exitValue() != 0) {
                     log.append("Case ").append(i + 1).append(": RUNTIME_ERROR -> ").append(actual).append("\n");
@@ -79,40 +74,20 @@ public class CodeRunner {
         } catch (Exception e) {
             return new RunResult("RUNTIME_ERROR", 0, cases.size(), e.getMessage());
         } finally {
-            deleteDir(dir);
+            if (dir != null) {
+                try { Files.walk(dir).sorted(Comparator.reverseOrder()).forEach(p -> { try { Files.deleteIfExists(p); } catch (IOException ignored) {} }); }
+                catch (IOException ignored) {}
+            }
         }
     }
 
     private static String prepareSource(String code) {
-        if (!code.contains("class ")) {
-            return "import java.util.*;\npublic class Main {\npublic static void main(String[] args) throws Exception {\n"
-                    + code + "\n}\n}";
-        }
-        if (!code.contains("import ")) {
-            return "import java.util.*;\n" + code;
-        }
-        return code;
+        if (!code.contains("class ")) return "import java.util.*;\npublic class Main {\npublic static void main(String[] args) throws Exception {\n" + code + "\n}\n}";
+        return code.contains("import ") ? code : "import java.util.*;\n" + code;
     }
 
     private static String detectClassName(String src) {
         Matcher m = Pattern.compile("(?:public\\s+)?class\\s+([A-Za-z_][A-Za-z0-9_]*)").matcher(src);
         return m.find() ? m.group(1) : "Main";
-    }
-
-    private static String readAll(InputStream in) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] buf = new byte[1024];
-        int len;
-        while ((len = in.read(buf)) != -1) out.write(buf, 0, len);
-        return out.toString();
-    }
-
-    private static void deleteDir(Path dir) {
-        if (dir == null) return;
-        try {
-            Files.walk(dir).sorted((a, b) -> b.compareTo(a)).forEach(p -> {
-                try { Files.deleteIfExists(p); } catch (IOException e) { }
-            });
-        } catch (IOException e) { }
     }
 }

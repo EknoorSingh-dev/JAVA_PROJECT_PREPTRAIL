@@ -2,9 +2,7 @@ package threads;
 
 import java.util.LinkedList;
 import java.util.Queue;
-import model.Problem;
-import model.Submission;
-import model.User;
+import model.*;
 import util.CodeRunner.RunResult;
 
 public class JobQueue {
@@ -16,12 +14,7 @@ public class JobQueue {
 
     public synchronized void put(Job job) {
         while (queue.size() == capacity) {
-            try {
-                wait();
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }
+            try { wait(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return; }
         }
         queue.add(job);
         notifyAll();
@@ -29,12 +22,7 @@ public class JobQueue {
 
     public synchronized Job take() {
         while (queue.isEmpty() && !finished) {
-            try {
-                wait();
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return null;
-            }
+            try { wait(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return null; }
         }
         if (queue.isEmpty()) return null;
         Job job = queue.remove();
@@ -42,11 +30,7 @@ public class JobQueue {
         return job;
     }
 
-    public synchronized void finish() {
-        finished = true;
-        notifyAll();
-    }
-
+    public synchronized void finish() { finished = true; notifyAll(); }
     public synchronized int size() { return queue.size(); }
 
     public static class Job {
@@ -70,18 +54,13 @@ public class JobQueue {
             this.result = result;
             this.graderName = graderName;
             this.runResult = runResult;
-            done = true;
+            this.done = true;
             notifyAll();
         }
 
         public synchronized Submission waitForResult() {
             while (!done) {
-                try {
-                    wait();
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    return null;
-                }
+                try { wait(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return null; }
             }
             return result;
         }

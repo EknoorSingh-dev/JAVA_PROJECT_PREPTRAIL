@@ -7,6 +7,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import model.*;
 import service.CareerService;
+import strategy.ScoringStrategy;
 import threads.TimerThread;
 import util.Page;
 import util.Util;
@@ -21,19 +22,23 @@ public class InterviewModule {
             String c = Util.readLine("Choice: ");
             try {
                 if (user.isAdmin()) {
-                    if (c.equals("1")) addQuestion();
-                    else if (c.equals("2")) viewBank();
-                    else if (c.equals("3")) PrepTrailApp.showLeaderboard();
-                    else if (c.equals("4")) return;
-                    else System.out.println("Invalid choice.");
+                    switch (c) {
+                        case "1" -> addQuestion();
+                        case "2" -> viewBank();
+                        case "3" -> PrepTrailApp.showLeaderboard();
+                        case "4" -> { return; }
+                        default -> System.out.println("Invalid choice.");
+                    }
                 } else {
-                    if (c.equals("1")) interview();
-                    else if (c.equals("2")) history();
-                    else if (c.equals("3")) resume();
-                    else if (c.equals("4")) PrepTrailApp.showLeaderboard();
-                    else if (c.equals("5")) dashboard();
-                    else if (c.equals("6")) return;
-                    else System.out.println("Invalid choice.");
+                    switch (c) {
+                        case "1" -> interview();
+                        case "2" -> history();
+                        case "3" -> resume();
+                        case "4" -> PrepTrailApp.showLeaderboard();
+                        case "5" -> CareerService.buildReport(user, PrepTrailApp.practice, PrepTrailApp.interviews).forEach(System.out::println);
+                        case "6" -> { return; }
+                        default -> System.out.println("Invalid choice.");
+                    }
                 }
             } catch (InvalidInputException e) {
                 System.out.println("Error: " + e.getMessage());
@@ -47,28 +52,19 @@ public class InterviewModule {
         System.out.println("1. HR   2. TECHNICAL   3. MANAGERIAL");
         InterviewType type = InterviewType.values()[Util.readInt("Type: ", 1, 3) - 1];
         ArrayList<InterviewQuestion> qs = PrepTrailApp.interviews.pick(type);
-        if (qs.isEmpty()) {
-            System.out.println("No questions available for this type.");
-            return;
-        }
-        System.out.println("\nScoring: " + strategy.ScoringStrategy.forType(type).name());
-        System.out.println(qs.size() + " questions, 120 seconds each (late answers lose 20%).");
+        if (qs.isEmpty()) { System.out.println("No questions available."); return; }
+        System.out.println("\nScoring: " + ScoringStrategy.forType(type).name() + " | " + qs.size() + " questions, 120s each.");
         String[] answers = new String[qs.size()];
         boolean[] late = new boolean[qs.size()];
         for (int i = 0; i < qs.size(); i++) {
             System.out.println("\nQuestion " + (i + 1) + "/" + qs.size() + ": " + qs.get(i).getQuestion());
             TimerThread timer = new TimerThread(120);
             timer.start();
-            answers[i] = Util.readMultiline("Your answer (finish with a line containing only END):");
+            answers[i] = Util.readMultiline("Your answer (finish with END):");
             timer.interrupt();
-            try {
-                timer.join();
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
+            try { timer.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
             late[i] = timer.isTimeUp();
         }
-        System.out.println("\nScoring all answers at the same time using one thread per answer...");
         InterviewSession s = PrepTrailApp.interviews.evaluate(PrepTrailApp.currentUser, type, qs, answers, late);
         System.out.println("\n--- Interview result ---\n" + s.getDetails());
         System.out.println("OVERALL: " + s.getScore() + "/100  (+" + (int) (s.getScore() / 2) + " points)");
@@ -77,13 +73,10 @@ public class InterviewModule {
     static void history() {
         ArrayList<InterviewSession> list = PrepTrailApp.interviews.historyFor(PrepTrailApp.currentUser);
         System.out.println("\n--- Interview history ---");
-        if (list.isEmpty()) {
-            System.out.println("None yet.");
-            return;
-        }
-        for (InterviewSession s : list) System.out.println("#" + s.getId() + "  " + s.getType() + "  " + s.getScore() + "/100  " + s.getTime());
+        if (list.isEmpty()) { System.out.println("None yet."); return; }
+        list.forEach(s -> System.out.println("#" + s.getId() + "  " + s.getType() + "  " + s.getScore() + "/100  " + s.getTime()));
         int id = Util.readInt("Open session # for details (0 = back): ", 0, 100000);
-        for (InterviewSession s : list) if (s.getId() == id) System.out.println(s.getDetails());
+        list.stream().filter(s -> s.getId() == id).findFirst().ifPresent(s -> System.out.println(s.getDetails()));
     }
 
     static void resume() throws InvalidInputException, IOException {
@@ -91,26 +84,18 @@ public class InterviewModule {
         String role = Util.readNonEmpty("Role: ");
         if (!PrepTrailApp.career.hasRole(role)) throw new InvalidInputException("Unknown role");
         String path = Util.readLine("Path of resume .txt file (Enter = paste text): ");
-        String text = path.isEmpty() ? Util.readMultiline("Paste your resume (finish with END):") : new String(Files.readAllBytes(Paths.get(path)));
+        String text = path.isEmpty() ? Util.readMultiline("Paste your resume (finish with END):") : Files.readString(Paths.get(path));
         System.out.println("\n" + PrepTrailApp.career.analyzeResume(role, text));
-    }
-
-    static void dashboard() {
-        System.out.println();
-        for (String line : CareerService.buildReport(PrepTrailApp.currentUser, PrepTrailApp.practice, PrepTrailApp.interviews)) System.out.println(line);
     }
 
     static void addQuestion() throws InvalidInputException {
         InterviewType type;
-        try {
-            type = InterviewType.valueOf(Util.readLine("Type (HR/TECHNICAL/MANAGERIAL): ").toUpperCase());
-        } catch (IllegalArgumentException e) {
-            throw new InvalidInputException("Type must be HR, TECHNICAL or MANAGERIAL");
-        }
-        String question = Util.readNonEmpty("Question: ");
-        String[] keywords = Util.readNonEmpty("Keywords separated by commas: ").split(",");
-        for (int i = 0; i < keywords.length; i++) keywords[i] = keywords[i].trim();
-        System.out.println("Added question #" + PrepTrailApp.interviews.addQuestion(type, question, keywords).getId());
+        try { type = InterviewType.valueOf(Util.readLine("Type (HR/TECHNICAL/MANAGERIAL): ").toUpperCase()); }
+        catch (IllegalArgumentException e) { throw new InvalidInputException("Type must be HR, TECHNICAL or MANAGERIAL"); }
+        String q = Util.readNonEmpty("Question: ");
+        String[] kws = Util.readNonEmpty("Keywords separated by commas: ").split(",");
+        for (int i = 0; i < kws.length; i++) kws[i] = kws[i].trim();
+        System.out.println("Added question #" + PrepTrailApp.interviews.addQuestion(type, q, kws).getId());
     }
 
     static void viewBank() {
@@ -119,7 +104,7 @@ public class InterviewModule {
         while (true) {
             Page<InterviewQuestion> page = Page.of(list, p, 15);
             System.out.println("\nPage " + page.getPageNumber() + "/" + page.getTotalPages() + " (" + page.getTotalItems() + " questions)");
-            for (InterviewQuestion q : page.getItems()) System.out.println("#" + q.getId() + " [" + q.getType() + "] " + q.getQuestion());
+            page.getItems().forEach(q -> System.out.println("#" + q.getId() + " [" + q.getType() + "] " + q.getQuestion()));
             if (page.getTotalPages() <= 1) break;
             p = Util.readInt("Go to page (0 = back): ", 0, page.getTotalPages());
             if (p == 0) break;

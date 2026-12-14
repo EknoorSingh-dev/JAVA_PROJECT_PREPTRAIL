@@ -5,10 +5,7 @@ import exceptions.ProblemNotFoundException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
-import model.CodingProblem;
-import model.Problem;
-import model.Submission;
-import model.User;
+import model.*;
 import threads.EvaluatorWorker;
 import threads.JobQueue;
 import threads.JobQueue.Job;
@@ -38,10 +35,9 @@ public class PracticeService {
 
     private void remember(Submission s) {
         submissions.add(s);
-        if (!recent.containsKey(s.getUsername())) recent.put(s.getUsername(), new ArrayDeque<>());
-        ArrayDeque<Submission> deque = recent.get(s.getUsername());
-        deque.addFirst(s);
-        if (deque.size() > 5) deque.removeLast();
+        ArrayDeque<Submission> dq = recent.computeIfAbsent(s.getUsername(), k -> new ArrayDeque<>());
+        dq.addFirst(s);
+        if (dq.size() > 5) dq.removeLast();
     }
 
     public Job submit(User u, Problem p, String answer, boolean timeUp) {
@@ -53,18 +49,13 @@ public class PracticeService {
     public synchronized void grade(Job job) {
         User u = job.user;
         Problem p = job.problem;
-        RunResult res;
-        if (p instanceof CodingProblem) {
-            res = ((CodingProblem) p).evaluate(job.answer);
-        } else {
-            boolean ok = p.isCorrect(job.answer);
-            res = new RunResult(ok ? "ACCEPTED" : "WRONG_ANSWER", ok ? 1 : 0, 1, "");
-        }
-        int points = 0;
-        if (res.isAccepted() && !hasSolved(u, p.getId())) points = job.timeUp ? p.getPoints() / 2 : p.getPoints();
+        RunResult res = (p instanceof CodingProblem cp)
+                ? cp.evaluate(job.answer)
+                : new RunResult(p.isCorrect(job.answer) ? "ACCEPTED" : "WRONG_ANSWER", p.isCorrect(job.answer) ? 1 : 0, 1, "");
+        int pts = (res.isAccepted() && !hasSolved(u, p.getId())) ? (job.timeUp ? p.getPoints() / 2 : p.getPoints()) : 0;
         Submission s = new Submission(nextId++, u.getUsername(), p.getId(), job.answer, res.status,
-                res.passed, res.total, res.isAccepted(), points, LocalDateTime.now().withNano(0).toString());
-        u.addPoints(points);
+                res.passed, res.total, res.isAccepted(), pts, LocalDateTime.now().withNano(0).toString());
+        u.addPoints(pts);
         u.updateStreak();
         dao.saveWithPoints(s, u);
         remember(s);
@@ -73,18 +64,14 @@ public class PracticeService {
         job.finish(s, Thread.currentThread().getName(), res);
     }
 
-    public boolean hasSolved(User u, int problemId) {
-        return submissions.stream().anyMatch(s -> s.getUsername().equals(u.getUsername()) && s.getProblemId() == problemId && s.isCorrect());
+    public boolean hasSolved(User u, int pid) {
+        return submissions.stream().anyMatch(s -> s.getUsername().equals(u.getUsername()) && s.getProblemId() == pid && s.isCorrect());
     }
 
-    public boolean hasAttempted(User u, int problemId) {
-        return submissions.stream().anyMatch(s -> s.getUsername().equals(u.getUsername()) && s.getProblemId() == problemId);
-    }
-
-    public String statusTag(User u, int problemId) {
-        if (hasSolved(u, problemId)) return " [SOLVED]";
-        if (hasAttempted(u, problemId)) return " [ATTEMPTED]";
-        return " [NOT SUBMITTED]";
+    public String statusTag(User u, int pid) {
+        if (hasSolved(u, pid)) return " [SOLVED]";
+        boolean tried = submissions.stream().anyMatch(s -> s.getUsername().equals(u.getUsername()) && s.getProblemId() == pid);
+        return tried ? " [ATTEMPTED]" : " [NOT SUBMITTED]";
     }
 
     public int solvedCount(User u) {
@@ -96,7 +83,7 @@ public class PracticeService {
     }
 
     public ArrayDeque<Submission> recentFor(User u) {
-        return recent.containsKey(u.getUsername()) ? recent.get(u.getUsername()) : new ArrayDeque<>();
+        return recent.getOrDefault(u.getUsername(), new ArrayDeque<>());
     }
 
     public LinkedHashMap<String, Long> statusSummary(User u) {
@@ -105,7 +92,7 @@ public class PracticeService {
         map.put("ACCEPTED", list.stream().filter(s -> "ACCEPTED".equals(s.getStatus())).count());
         map.put("WRONG_ANSWER", list.stream().filter(s -> "WRONG_ANSWER".equals(s.getStatus())).count());
         map.put("COMPILE_ERROR", list.stream().filter(s -> "COMPILE_ERROR".equals(s.getStatus())).count());
-        map.put("OTHER", list.stream().filter(s -> !"ACCEPTED".equals(s.getStatus()) && !"WRONG_ANSWER".equals(s.getStatus()) && !"COMPILE_ERROR".equals(s.getStatus())).count());
+        map.put("OTHER", list.stream().filter(s -> !List.of("ACCEPTED", "WRONG_ANSWER", "COMPILE_ERROR").contains(s.getStatus())).count());
         return map;
     }
 
@@ -114,10 +101,10 @@ public class PracticeService {
         for (Submission s : historyFor(u)) {
             try {
                 String topic = problems.find(s.getProblemId()).getTopic();
-                if (!map.containsKey(topic)) map.put(topic, new TopicStat(topic));
-                map.get(topic).attempts++;
-                if (!s.isCorrect()) map.get(topic).wrong++;
-            } catch (ProblemNotFoundException e) {
+                TopicStat st = map.computeIfAbsent(topic, TopicStat::new);
+                st.attempts++;
+                if (!s.isCorrect()) st.wrong++;
+            } catch (ProblemNotFoundException ignored) {
             }
         }
         return map;
@@ -125,7 +112,7 @@ public class PracticeService {
 
     public ArrayList<TopicStat> weakTopics(User u, int limit) {
         PriorityQueue<TopicStat> pq = new PriorityQueue<>();
-        for (TopicStat t : topicStats(u).values()) if (t.wrong > 0) pq.add(t);
+        topicStats(u).values().stream().filter(t -> t.wrong > 0).forEach(pq::add);
         ArrayList<TopicStat> result = new ArrayList<>();
         while (!pq.isEmpty() && result.size() < limit) result.add(pq.poll());
         return result;
@@ -138,7 +125,7 @@ public class PracticeService {
     public String evaluatorState() {
         String log = evalLog.length() == 0 ? "No jobs graded yet." : evalLog.toString().trim();
         return evaluator.getName() + " | state: " + evaluator.getState() + " | daemon: " + evaluator.isDaemon()
-                + " | priority: " + evaluator.getPriority() + " | jobs waiting: " + queue.size() + "\nRecent eval log:\n" + log;
+                + " | priority: " + evaluator.getPriority() + " | waiting: " + queue.size() + "\nRecent eval log:\n" + log;
     }
 
     public void shutdown() { queue.finish(); }
@@ -146,9 +133,8 @@ public class PracticeService {
     public static class TopicStat implements Comparable<TopicStat> {
         public String topic;
         public int attempts, wrong;
-
         public TopicStat(String topic) { this.topic = topic; }
         public double wrongRatio() { return attempts == 0 ? 0 : (double) wrong / attempts; }
-        public int compareTo(TopicStat other) { return Double.compare(other.wrongRatio(), wrongRatio()); }
+        public int compareTo(TopicStat o) { return Double.compare(o.wrongRatio(), wrongRatio()); }
     }
 }

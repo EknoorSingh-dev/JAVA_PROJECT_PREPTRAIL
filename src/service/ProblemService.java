@@ -6,10 +6,7 @@ import exceptions.InvalidInputException;
 import exceptions.ProblemNotFoundException;
 import java.util.*;
 import java.util.stream.Collectors;
-import model.CodingProblem;
-import model.Difficulty;
-import model.Problem;
-import model.TestCase;
+import model.*;
 
 public class ProblemService {
     @FunctionalInterface
@@ -42,8 +39,7 @@ public class ProblemService {
 
     public Problem add(String type, String title, String topic, String language, Difficulty d,
                        String statement, String answer, String extra) throws InvalidInputException {
-        Problem p = Problem.create(type, nextId, title, topic, language, d, statement, answer, extra);
-        nextId++;
+        Problem p = Problem.create(type, nextId++, title, topic, language, d, statement, answer, extra);
         problems.add(p);
         byId.put(p.getId(), p);
         dao.save(p);
@@ -52,12 +48,8 @@ public class ProblemService {
 
     public Problem addCoding(String title, String topic, String language, Difficulty d,
                              String statement, String key, List<TestCase> cases) throws InvalidInputException {
-        Problem p = Problem.create("CODING", nextId, title, topic, language, d, statement, key, "");
-        nextId++;
-        if (p instanceof CodingProblem) {
-            CodingProblem cp = (CodingProblem) p;
-            for (TestCase tc : cases) cp.addTestCase(tc);
-        }
+        Problem p = Problem.create("CODING", nextId++, title, topic, language, d, statement, key, "");
+        if (p instanceof CodingProblem cp) cases.forEach(cp::addTestCase);
         problems.add(p);
         byId.put(p.getId(), p);
         dao.save(p);
@@ -88,12 +80,12 @@ public class ProblemService {
         return problems.stream().sorted(c).collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public ArrayList<Problem> filter(String type, String language, String topic, String difficulty, String keyword) {
+    public ArrayList<Problem> filter(String type, String lang, String topic, String diff, String keyword) {
         String kw = keyword.toLowerCase();
         return matching(p -> (type.isEmpty() || p.getType().equalsIgnoreCase(type))
-                && (language.isEmpty() || p.getLanguage().equalsIgnoreCase(language))
+                && (lang.isEmpty() || p.getLanguage().equalsIgnoreCase(lang))
                 && (topic.isEmpty() || p.getTopic().equalsIgnoreCase(topic))
-                && (difficulty.isEmpty() || p.getDifficulty().name().equalsIgnoreCase(difficulty))
+                && (diff.isEmpty() || p.getDifficulty().name().equalsIgnoreCase(diff))
                 && (kw.isEmpty() || p.getTitle().toLowerCase().contains(kw) || p.getStatement().toLowerCase().contains(kw)));
     }
 
@@ -107,22 +99,20 @@ public class ProblemService {
 
     public LinkedHashMap<String, Long> typeCounts() {
         LinkedHashMap<String, Long> map = new LinkedHashMap<>();
-        map.put("MCQ", problems.stream().filter(p -> p.getType().equals("MCQ")).count());
-        map.put("CODING", problems.stream().filter(p -> p.getType().equals("CODING")).count());
-        map.put("APTITUDE", problems.stream().filter(p -> p.getType().equals("APTITUDE")).count());
+        for (String t : List.of("MCQ", "CODING", "APTITUDE")) {
+            map.put(t, problems.stream().filter(p -> p.getType().equals(t)).count());
+        }
         return map;
     }
 
-    public ArrayList<Problem> unsolvedFor(String username, PracticeService practice, model.User user) {
-        if (DatabaseManager.isConnected()) {
-            ArrayList<Problem> list = new ArrayList<>();
-            for (int id : dao.unsolvedIds(username)) {
-                Problem p = byId.get(id);
-                if (p != null) list.add(p);
-            }
-            return list;
+    public ArrayList<Problem> unsolvedFor(String username, PracticeService practice, User user) {
+        if (!DatabaseManager.isConnected()) return matching(p -> !practice.hasSolved(user, p.getId()));
+        ArrayList<Problem> list = new ArrayList<>();
+        for (int id : dao.unsolvedIds(username)) {
+            Problem p = byId.get(id);
+            if (p != null) list.add(p);
         }
-        return matching(p -> !practice.hasSolved(user, p.getId()));
+        return list;
     }
 
     public ArrayList<String> problemAcceptanceStats() { return dao.problemAcceptanceStats(); }

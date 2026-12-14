@@ -7,11 +7,7 @@ import java.io.*;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
-import model.Difficulty;
-import model.InterviewSession;
-import model.Problem;
-import model.Submission;
-import model.User;
+import model.*;
 import util.Page;
 import util.Util;
 
@@ -36,7 +32,7 @@ public class CareerService {
                 if (st.ttype == StreamTokenizer.TT_WORD) words++;
                 else if (st.ttype == StreamTokenizer.TT_NUMBER) numbers++;
             }
-        } catch (IOException e) {
+        } catch (IOException ignored) {
         }
         return new int[]{words, numbers};
     }
@@ -48,12 +44,12 @@ public class CareerService {
         if (text.contains("@")) score += 5;
         if (Util.wordCount(text) >= 100) score += 5;
         int[] tok = tokenizeCounts(text);
-        StringBuilder sb = new StringBuilder("Resume score for " + role + ": " + score + "/100\n");
-        sb.append("Tokens parsed   : ").append(tok[0]).append(" words, ").append(tok[1]).append(" numbers\n");
-        sb.append("Keywords found  : ").append(matched).append("/").append(keywords.length).append("\n");
+        StringBuilder sb = new StringBuilder("Resume score for ").append(role).append(": ").append(score).append("/100\n")
+                .append("Tokens parsed   : ").append(tok[0]).append(" words, ").append(tok[1]).append(" numbers\n")
+                .append("Keywords found  : ").append(matched).append("/").append(keywords.length).append("\n");
         if (matched < keywords.length) sb.append("Missing keywords: ").append(Util.missing(text, keywords)).append("\n");
-        String missingSections = Util.missing(text, sections);
-        if (!missingSections.isEmpty()) sb.append("Missing sections: ").append(missingSections).append("\n");
+        String missSec = Util.missing(text, sections);
+        if (!missSec.isEmpty()) sb.append("Missing sections: ").append(missSec).append("\n");
         if (!text.contains("@")) sb.append("Tip: add your email address.\n");
         if (Util.wordCount(text) < 100) sb.append("Tip: resume is short, add more detail about projects.\n");
         return sb.toString();
@@ -72,7 +68,7 @@ public class CareerService {
         if (!dbSummary.isEmpty()) lines.add(dbSummary);
         lines.add("Topic accuracy:");
         if (DatabaseManager.isConnected()) lines.addAll(new SubmissionDao().topicAccuracy(u.getUsername()));
-        else for (PracticeService.TopicStat t : practice.topicStats(u).values()) lines.add(t.topic + "  " + (t.attempts - t.wrong) + "/" + t.attempts + " correct");
+        else practice.topicStats(u).values().forEach(t -> lines.add(t.topic + "  " + (t.attempts - t.wrong) + "/" + t.attempts + " correct"));
         ArrayList<InterviewSession> list = interviews.historyFor(u);
         double avg = list.stream().mapToDouble(InterviewSession::getScore).average().orElse(0);
         lines.add(list.isEmpty() ? "Interviews taken: 0" : "Interviews taken: " + list.size() + " | Average score: " + Math.round(avg * 10) / 10.0);
@@ -84,16 +80,12 @@ public class CareerService {
         try (PrintWriter out = new PrintWriter(new FileWriter(fileName))) {
             lines.forEach(out::println);
         }
-        backupFile(fileName, fileName + ".bak");
-        return fileName + " (+ " + fileName + ".bak)";
-    }
-
-    public static void backupFile(String src, String dest) throws IOException {
-        try (FileInputStream in = new FileInputStream(src); FileOutputStream out = new FileOutputStream(dest)) {
+        try (FileInputStream in = new FileInputStream(fileName); FileOutputStream out = new FileOutputStream(fileName + ".bak")) {
             byte[] buf = new byte[1024];
             int len;
             while ((len = in.read(buf)) != -1) out.write(buf, 0, len);
         }
+        return fileName + " (+ " + fileName + ".bak)";
     }
 
     public static int exportProblemsCsv(List<Problem> list, String path) throws IOException {
@@ -101,8 +93,7 @@ public class CareerService {
             out.println("type|title|topic|language|difficulty|statement|answer_key|extra");
             for (Problem p : list) {
                 out.println(String.join("|", p.getType(), clean(p.getTitle()), clean(p.getTopic()),
-                        clean(p.getLanguage()), p.getDifficulty().name(), clean(p.getStatement()),
-                        clean(p.getAnswerKey()), clean(p.getExtra())));
+                        clean(p.getLanguage()), p.getDifficulty().name(), clean(p.getStatement()), clean(p.getAnswerKey()), clean(p.getExtra())));
             }
         }
         return list.size();
@@ -111,16 +102,16 @@ public class CareerService {
     public static int importProblemsCsv(String path, ProblemService ps) throws IOException {
         int count = 0;
         try (BufferedReader br = new BufferedReader(new FileReader(path))) {
-            String line = br.readLine();
+            br.readLine();
+            String line;
             while ((line = br.readLine()) != null) {
-                if (line.trim().isEmpty()) continue;
+                if (line.isBlank()) continue;
                 String[] f = line.split("\\|", -1);
                 if (f.length < 7) continue;
                 try {
-                    String extra = f.length > 7 ? f[7] : "";
-                    ps.add(f[0], f[1], f[2], f[3], Difficulty.valueOf(f[4].toUpperCase()), f[5], f[6], extra);
+                    ps.add(f[0], f[1], f[2], f[3], Difficulty.valueOf(f[4].toUpperCase()), f[5], f[6], f.length > 7 ? f[7] : "");
                     count++;
-                } catch (IllegalArgumentException | InvalidInputException e) {
+                } catch (IllegalArgumentException | InvalidInputException ignored) {
                 }
             }
         }

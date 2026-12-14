@@ -30,7 +30,7 @@ public class InterviewService {
     }
 
     public InterviewQuestion addQuestion(InterviewType type, String question, String[] keywords) throws InvalidInputException {
-        if (question.isEmpty() || keywords.length == 0) throw new InvalidInputException("Question and at least one keyword are required");
+        if (question.isEmpty() || keywords.length == 0) throw new InvalidInputException("Question and keywords are required");
         InterviewQuestion q = new InterviewQuestion(nextQuestionId++, type, question, keywords);
         bank.add(q);
         dao.saveQuestion(q);
@@ -59,20 +59,16 @@ public class InterviewService {
         double total = 0;
         StringBuilder details = new StringBuilder();
         for (int i = 0; i < qs.size(); i++) {
-            try {
-                threads[i].join();
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-            total = total + tasks[i].getScore();
+            try { threads[i].join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            total += tasks[i].getScore();
             details.append("Q").append(i + 1).append(": ").append(qs.get(i).getQuestion()).append("\n   Score ")
                     .append(tasks[i].getScore()).append("/100 | ").append(tasks[i].getFeedback()).append("\n");
         }
-        double average = Math.round(total / qs.size() * 10) / 10.0;
-        InterviewSession s = new InterviewSession(nextSessionId++, u.getUsername(), type, average, LocalDateTime.now().withNano(0).toString(), details.toString());
+        double avg = Math.round(total / qs.size() * 10) / 10.0;
+        InterviewSession s = new InterviewSession(nextSessionId++, u.getUsername(), type, avg, LocalDateTime.now().withNano(0).toString(), details.toString());
         sessions.add(s);
         dao.saveSession(s);
-        u.addPoints((int) (average / 2));
+        u.addPoints((int) (avg / 2));
         u.updateStreak();
         auth.save(u);
         return s;

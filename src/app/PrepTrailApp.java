@@ -19,7 +19,7 @@ public class PrepTrailApp {
     static User currentUser;
 
     public static void main(String[] args) {
-        System.out.println("=== PrepTrail - Career Prep (Console Backend) ===");
+        System.out.println("=== PrepTrail - Career Prep ===");
         System.out.println(DatabaseManager.getMessage());
         auth = new AuthService();
         problems = new ProblemService();
@@ -30,15 +30,13 @@ public class PrepTrailApp {
             if (!login()) return;
             while (true) {
                 System.out.println("\nMain Menu (" + currentUser.getUsername() + ")\n1) Practice Module\n2) Interview & Career Module\n3) Logout\n4) Exit");
-                String choice = Util.readLine("Choice: ");
-                if (choice.equals("1")) PracticeModule.start();
-                else if (choice.equals("2")) InterviewModule.start();
-                else if (choice.equals("3")) {
-                    if (!login()) return;
-                } else if (choice.equals("4")) {
-                    System.out.println("Bye!");
-                    return;
-                } else System.out.println("Invalid choice.");
+                switch (Util.readLine("Choice: ")) {
+                    case "1" -> PracticeModule.start();
+                    case "2" -> InterviewModule.start();
+                    case "3" -> { if (!login()) return; }
+                    case "4" -> { System.out.println("Bye!"); return; }
+                    default -> System.out.println("Invalid choice.");
+                }
             }
         } catch (IllegalStateException e) {
             System.out.println("Input closed. Exiting.");
@@ -69,8 +67,7 @@ public class PrepTrailApp {
     static void showLeaderboard() {
         System.out.println("\n--- Leaderboard ---");
         if (DatabaseManager.isConnected()) {
-            System.out.println("(from MySQL using JOIN + GROUP BY)");
-            for (String line : new SubmissionDao().leaderboard()) System.out.println(line);
+            new SubmissionDao().leaderboard().forEach(System.out::println);
         } else {
             ArrayList<User> list = auth.students();
             Collections.sort(list, new Sorters.UserByPoints());
