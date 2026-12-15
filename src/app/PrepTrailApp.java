@@ -96,8 +96,12 @@ System.out.println("Welcome, " + currentUser.getUsername() + "!");
     System.out.println("Total Points : " + currentUser.getPoints());
     System.out.println("Daily Streak : " + currentUser.getStreak());
     System.out.println("Bookmarks    : " + currentUser.getBookmarks().size());
-    System.out.println("Last Active  : " + 
+    System.out.println("Last Active  : " +
         (currentUser.getLastActive() == null ? "Not recorded" : currentUser.getLastActive()));
+
+    int nextMilestone = (currentUser.getPoints() / 100 + 1) * 100;
+    System.out.println("Points to next milestone: " + (nextMilestone - currentUser.getPoints()));
+
     System.out.println("================================");
 }
 
