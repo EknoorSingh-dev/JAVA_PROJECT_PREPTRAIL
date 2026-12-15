@@ -19,7 +19,9 @@ public class PrepTrailApp {
     static User currentUser;
 
     public static void main(String[] args) {
-        System.out.println("=== PrepTrail - Career Prep ===");
+        System.out.println("========================================");
+System.out.println("       PREPTRAIL - CAREER PREP");
+System.out.println("========================================");
         System.out.println(DatabaseManager.getMessage());
         auth = new AuthService();
         problems = new ProblemService();
@@ -34,8 +36,11 @@ public class PrepTrailApp {
                     case "1" -> PracticeModule.start();
                     case "2" -> InterviewModule.start();
                     case "3" -> { if (!login()) return; }
-                    case "4" -> { System.out.println("Bye!"); return; }
-                    default -> System.out.println("Invalid choice.");
+                    case "4" -> {
+    System.out.println("Thank you for using PrepTrail!");
+    return;
+}
+                    default -> System.out.println("Invalid choice. Please select an option from 1 to 4.");
                 }
             }
         } catch (IllegalStateException e) {
@@ -56,6 +61,7 @@ public class PrepTrailApp {
                 } else {
                     currentUser = auth.login(name, Util.readLine("Password: "));
                     System.out.println("Login successful!");
+System.out.println("Welcome, " + currentUser.getUsername() + "!");
                     return true;
                 }
             } catch (AuthenticationException | InvalidInputException e) {
