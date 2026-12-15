@@ -31,23 +31,19 @@ System.out.println("----------------------------------------");
             String c = Util.readLine("Choice: ");
             try {
                 if (user.isAdmin()) {
-                    switch (c) {
-                        case "1" -> addQuestion();
-                        case "2" -> viewBank();
-                        case "3" -> PrepTrailApp.showLeaderboard();
-                        case "4" -> { return; }
-                        default -> System.out.println("Invalid choice.");
-                    }
+                    if ("1".equals(c)) addQuestion();
+                    else if ("2".equals(c)) viewBank();
+                    else if ("3".equals(c)) PrepTrailApp.showLeaderboard();
+                    else if ("4".equals(c)) return;
+                    else System.out.println("Invalid choice.");
                 } else {
-                    switch (c) {
-                        case "1" -> interview();
-                        case "2" -> history();
-                        case "3" -> resume();
-                        case "4" -> PrepTrailApp.showLeaderboard();
-                        case "5" -> CareerService.buildReport(user, PrepTrailApp.practice, PrepTrailApp.interviews).forEach(System.out::println);
-                        case "6" -> { return; }
-                        default -> System.out.println("Invalid choice.");
-                    }
+                    if ("1".equals(c)) interview();
+                    else if ("2".equals(c)) history();
+                    else if ("3".equals(c)) resume();
+                    else if ("4".equals(c)) PrepTrailApp.showLeaderboard();
+                    else if ("5".equals(c)) CareerService.buildReport(user, PrepTrailApp.practice, PrepTrailApp.interviews).forEach(System.out::println);
+                    else if ("6".equals(c)) return;
+                    else System.out.println("Invalid choice.");
                 }
             } catch (InvalidInputException e) {
                 System.out.println("Error: " + e.getMessage());
@@ -101,7 +97,7 @@ System.out.println("----------------------------------------");
         String role = Util.readNonEmpty("Role: ");
         if (!PrepTrailApp.career.hasRole(role)) throw new InvalidInputException("Unknown role");
         String path = Util.readLine("Path of resume .txt file (Enter = paste text): ");
-        String text = path.isEmpty() ? Util.readMultiline("Paste your resume (finish with END):") : Files.readString(Paths.get(path));
+        String text = path.isEmpty() ? Util.readMultiline("Paste your resume (finish with END):") : new String(Files.readAllBytes(Paths.get(path)));
         System.out.println("\n" + PrepTrailApp.career.analyzeResume(role, text));
     }
 

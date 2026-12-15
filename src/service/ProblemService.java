@@ -49,7 +49,10 @@ public class ProblemService {
     public Problem addCoding(String title, String topic, String language, Difficulty d,
                              String statement, String key, List<TestCase> cases) throws InvalidInputException {
         Problem p = Problem.create("CODING", nextId++, title, topic, language, d, statement, key, "");
-        if (p instanceof CodingProblem cp) cases.forEach(cp::addTestCase);
+        if (p instanceof CodingProblem) {
+            CodingProblem cp = (CodingProblem) p;
+            for (TestCase tc : cases) cp.addTestCase(tc);
+        }
         problems.add(p);
         byId.put(p.getId(), p);
         dao.save(p);
@@ -99,7 +102,7 @@ public class ProblemService {
 
     public LinkedHashMap<String, Long> typeCounts() {
         LinkedHashMap<String, Long> map = new LinkedHashMap<>();
-        for (String t : List.of("MCQ", "CODING", "APTITUDE")) {
+        for (String t : new String[]{"MCQ", "CODING", "APTITUDE"}) {
             map.put(t, problems.stream().filter(p -> p.getType().equals(t)).count());
         }
         return map;

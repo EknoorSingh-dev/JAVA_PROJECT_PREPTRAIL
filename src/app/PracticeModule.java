@@ -22,7 +22,7 @@ public class PracticeModule {
 System.out.println("             PRACTICE MODULE");
 System.out.println("----------------------------------------");
             if (user.isAdmin()) {
-                System.out.println("1. Browse problems     2. Add problem       3. Delete problem\n4. Filter / Search     5. Sort problems     6. Statistics & DBMS\n7. CSV Export/Import   8. Evaluator status  9. Back");
+                System.out.println("1. Browse problems     2. Add problem       3. Delete problem\n4. Filter / Search     5. Sort problems     6. Statistics & DBMS\n7. CSV Export/Import   8. Back");
             } else {
                 System.out.println(
     "1. Browse problems\n" +
@@ -42,31 +42,26 @@ System.out.println("----------------------------------------");
             try {
                 if ("1".equals(c)) { showList(PrepTrailApp.problems.all()); continue; }
                 if (user.isAdmin()) {
-                    switch (c) {
-                        case "2" -> addProblem();
-                        case "3" -> deleteProblem();
-                        case "4" -> filter();
-                        case "5" -> sort();
-                        case "6" -> statistics();
-                        case "7" -> csvMenu();
-                        case "8" -> System.out.println(PrepTrailApp.practice.evaluatorState());
-                        case "9" -> { return; }
-                        default -> System.out.println("Invalid choice.");
-                    }
+                    if ("2".equals(c)) addProblem();
+                    else if ("3".equals(c)) deleteProblem();
+                    else if ("4".equals(c)) filter();
+                    else if ("5".equals(c)) sort();
+                    else if ("6".equals(c)) statistics();
+                    else if ("7".equals(c)) csvMenu();
+                    else if ("8".equals(c)) return;
+                    else System.out.println("Invalid choice.");
                 } else {
-                    switch (c) {
-                        case "2" -> filter();
-                        case "3" -> sort();
-                        case "4" -> solve();
-                        case "5" -> showList(PrepTrailApp.problems.unsolvedFor(user.getUsername(), PrepTrailApp.practice, user));
-                        case "6" -> bookmark();
-                        case "7" -> showBookmarks();
-                        case "8" -> showSubmissions();
-                        case "9" -> weakTopics();
-                        case "10" -> export();
-                        case "11" -> { return; }
-                        default -> System.out.println("Invalid choice.");
-                    }
+                    if ("2".equals(c)) filter();
+                    else if ("3".equals(c)) sort();
+                    else if ("4".equals(c)) solve();
+                    else if ("5".equals(c)) showList(PrepTrailApp.problems.unsolvedFor(user.getUsername(), PrepTrailApp.practice, user));
+                    else if ("6".equals(c)) bookmark();
+                    else if ("7".equals(c)) showBookmarks();
+                    else if ("8".equals(c)) showSubmissions();
+                    else if ("9".equals(c)) weakTopics();
+                    else if ("10".equals(c)) export();
+                    else if ("11".equals(c)) return;
+                    else System.out.println("Invalid choice.");
                 }
             } catch (InvalidInputException | ProblemNotFoundException e) {
                 System.out.println("Error: " + e.getMessage());
@@ -92,8 +87,26 @@ System.out.println("----------------------------------------");
                 System.out.println(p.line() + tag);
             }
             if (page.getTotalPages() <= 1) break;
+            printPageIndex(list, page.getTotalPages());
             pageNum = Util.readInt("Go to page (0 = back): ", 0, page.getTotalPages());
             if (pageNum == 0) break;
+        }
+    }
+
+    static void printPageIndex(ArrayList<Problem> list, int totalPages) {
+        System.out.println("\n--- Page Summary ---");
+        for (int i = 1; i <= totalPages; i++) {
+            List<Problem> items = Page.of(list, i, 15).getItems();
+            LinkedHashSet<String> types = new LinkedHashSet<String>();
+            boolean sortedById = true;
+            for (int j = 0; j < items.size(); j++) {
+                types.add(items.get(j).getType());
+                if (j > 0 && items.get(j).getId() < items.get(j - 1).getId()) sortedById = false;
+            }
+            String range = sortedById
+                    ? "#" + items.get(0).getId() + "-#" + items.get(items.size() - 1).getId()
+                    : items.get(0).getTitle() + " .. " + items.get(items.size() - 1).getTitle();
+            System.out.println("Page " + i + ": " + range + " (" + String.join("/", types) + ")");
         }
     }
 

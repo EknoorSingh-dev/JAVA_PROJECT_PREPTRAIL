@@ -33,27 +33,26 @@ System.out.println("========================================");
             if (!login()) return;
             while (true) {
                 System.out.println("\n----------------------------------------");
-System.out.println("               MAIN MENU");
-System.out.println("----------------------------------------");
-System.out.println("Logged in as: " + currentUser.getUsername());
-System.out.println();
-System.out.println("1) Practice Module");
-System.out.println("2) Interview & Career Module");
-System.out.println("3) Logout");
-System.out.println("4) Exit");
-System.out.println("5) My Profile");
-System.out.println("----------------------------------------");
-                switch (Util.readLine("Choice: ")) {
-                    case "1" -> PracticeModule.start();
-                    case "2" -> InterviewModule.start();
-                    case "3" -> { if (!login()) return; }
-                    case "4" -> {
-    System.out.println("Thank you for using PrepTrail!");
-    return;
-}
-case "5" -> showProfile();
-                   default -> System.out.println("Invalid choice. Please select an option from 1 to 5.");
-                }
+                System.out.println("               MAIN MENU");
+                System.out.println("----------------------------------------");
+                System.out.println("Logged in as: " + currentUser.getUsername());
+                System.out.println();
+                System.out.println("1) Practice Module");
+                System.out.println("2) Interview & Career Module");
+                System.out.println("3) Logout");
+                System.out.println("4) Exit");
+                System.out.println("5) My Profile");
+                System.out.println("----------------------------------------");
+                String choice = Util.readLine("Choice: ");
+                if (choice.equals("1")) PracticeModule.start();
+                else if (choice.equals("2")) InterviewModule.start();
+                else if (choice.equals("3")) {
+                    if (!login()) return;
+                } else if (choice.equals("4")) {
+                    System.out.println("Thank you for using PrepTrail!");
+                    return;
+                } else if (choice.equals("5")) showProfile();
+                else System.out.println("Invalid choice. Please select an option from 1 to 5.");
             }
         } catch (IllegalStateException e) {
             System.out.println("Input closed. Exiting.");

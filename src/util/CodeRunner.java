@@ -1,6 +1,7 @@
 package util;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.Comparator;
 import java.util.List;
@@ -25,17 +26,17 @@ public class CodeRunner {
     }
 
     public static RunResult runJava(String code, List<TestCase> cases) {
-        if (code == null || code.isBlank()) return new RunResult("COMPILE_ERROR", 0, cases.size(), "Empty code submitted.");
+        if (code == null || code.trim().isEmpty()) return new RunResult("COMPILE_ERROR", 0, cases.size(), "Empty code submitted.");
         String src = prepareSource(code);
         String className = detectClassName(src);
         Path dir = null;
         try {
             dir = Files.createTempDirectory("pt_run_");
             Path javaFile = dir.resolve(className + ".java");
-            Files.writeString(javaFile, src);
+            Files.write(javaFile, src.getBytes(StandardCharsets.UTF_8));
 
             Process compile = new ProcessBuilder("javac", javaFile.toString()).directory(dir.toFile()).redirectErrorStream(true).start();
-            String compileOut = new String(compile.getInputStream().readAllBytes());
+            String compileOut = readAll(compile.getInputStream());
             if (!compile.waitFor(10, TimeUnit.SECONDS)) {
                 compile.destroyForcibly();
                 return new RunResult("COMPILE_ERROR", 0, cases.size(), "Compilation timed out.");
@@ -49,7 +50,7 @@ public class CodeRunner {
                 TestCase tc = cases.get(i);
                 Process run = new ProcessBuilder("java", "-cp", dir.toString(), className).directory(dir.toFile()).redirectErrorStream(true).start();
                 try (OutputStream os = run.getOutputStream()) {
-                    os.write((tc.getInputData() + "\n").getBytes());
+                    os.write((tc.getInputData() + "\n").getBytes(StandardCharsets.UTF_8));
                 }
                 if (!run.waitFor(3, TimeUnit.SECONDS)) {
                     run.destroyForcibly();
@@ -57,7 +58,7 @@ public class CodeRunner {
                     if (errStatus == null) errStatus = "TIME_LIMIT";
                     continue;
                 }
-                String actual = new String(run.getInputStream().readAllBytes()).replace("\r\n", "\n").trim();
+                String actual = readAll(run.getInputStream()).replace("\r\n", "\n").trim();
                 String expected = tc.getExpectedOutput().replace("\r\n", "\n").trim();
                 if (run.exitValue() != 0) {
                     log.append("Case ").append(i + 1).append(": RUNTIME_ERROR -> ").append(actual).append("\n");
@@ -79,6 +80,14 @@ public class CodeRunner {
                 catch (IOException ignored) {}
             }
         }
+    }
+
+    private static String readAll(InputStream in) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[1024];
+        int n;
+        while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+        return new String(out.toByteArray(), StandardCharsets.UTF_8);
     }
 
     private static String prepareSource(String code) {

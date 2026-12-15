@@ -49,8 +49,8 @@ public class PracticeService {
     public synchronized void grade(Job job) {
         User u = job.user;
         Problem p = job.problem;
-        RunResult res = (p instanceof CodingProblem cp)
-                ? cp.evaluate(job.answer)
+        RunResult res = (p instanceof CodingProblem)
+                ? ((CodingProblem) p).evaluate(job.answer)
                 : new RunResult(p.isCorrect(job.answer) ? "ACCEPTED" : "WRONG_ANSWER", p.isCorrect(job.answer) ? 1 : 0, 1, "");
         int pts = (res.isAccepted() && !hasSolved(u, p.getId())) ? (job.timeUp ? p.getPoints() / 2 : p.getPoints()) : 0;
         Submission s = new Submission(nextId++, u.getUsername(), p.getId(), job.answer, res.status,
@@ -92,7 +92,7 @@ public class PracticeService {
         map.put("ACCEPTED", list.stream().filter(s -> "ACCEPTED".equals(s.getStatus())).count());
         map.put("WRONG_ANSWER", list.stream().filter(s -> "WRONG_ANSWER".equals(s.getStatus())).count());
         map.put("COMPILE_ERROR", list.stream().filter(s -> "COMPILE_ERROR".equals(s.getStatus())).count());
-        map.put("OTHER", list.stream().filter(s -> !List.of("ACCEPTED", "WRONG_ANSWER", "COMPILE_ERROR").contains(s.getStatus())).count());
+        map.put("OTHER", list.stream().filter(s -> !Arrays.asList("ACCEPTED", "WRONG_ANSWER", "COMPILE_ERROR").contains(s.getStatus())).count());
         return map;
     }
 
@@ -121,12 +121,6 @@ public class PracticeService {
     public int totalSubmissions() { return submissions.size(); }
     public String userSummary(User u) { return dao.userSummary(u.getUsername()); }
     public ArrayList<String> recentActivity(int limit) { return dao.recentActivity(limit); }
-
-    public String evaluatorState() {
-        String log = evalLog.length() == 0 ? "No jobs graded yet." : evalLog.toString().trim();
-        return evaluator.getName() + " | state: " + evaluator.getState() + " | daemon: " + evaluator.isDaemon()
-                + " | priority: " + evaluator.getPriority() + " | waiting: " + queue.size() + "\nRecent eval log:\n" + log;
-    }
 
     public void shutdown() { queue.finish(); }
 

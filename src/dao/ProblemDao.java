@@ -19,7 +19,7 @@ public class ProblemDao {
                                 rs.getString("language"), Difficulty.valueOf(rs.getString("difficulty")),
                                 rs.getString("statement"), rs.getString("answer_key"), rs.getString("extra"));
                         list.add(p);
-                        if (p instanceof CodingProblem cp) coding.put(p.getId(), cp);
+                        if (p instanceof CodingProblem) coding.put(p.getId(), (CodingProblem) p);
                     } catch (InvalidInputException e) {
                         System.out.println("Skipping bad problem row: " + e.getMessage());
                     }
@@ -54,7 +54,8 @@ public class ProblemDao {
             ps.setString(8, p.getAnswerKey());
             ps.setString(9, p.getExtra());
             ps.executeUpdate();
-            if (p instanceof CodingProblem cp && !cp.getTestCases().isEmpty()) {
+            if (p instanceof CodingProblem && !((CodingProblem) p).getTestCases().isEmpty()) {
+                CodingProblem cp = (CodingProblem) p;
                 try (PreparedStatement del = con.prepareStatement("DELETE FROM test_cases WHERE problem_id = ?")) {
                     del.setInt(1, p.getId());
                     del.executeUpdate();

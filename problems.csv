@@ -1,0 +1,150 @@
+type|title|topic|language|difficulty|statement|answer_key|extra
+MCQ|Interface implementation|OOP|Java|EASY|Which keyword is used by a class to implement an interface?|A|implements//extends//interface//abstract
+MCQ|Constructor return type|OOP|Java|EASY|What is the return type of a constructor in Java?|D|void//int//Object//No return type
+MCQ|Method overloading|OOP|Java|MEDIUM|Method overloading is resolved at:|A|Compile time//Runtime//Link time//Load time
+MCQ|Abstract class instantiation|OOP|Java|MEDIUM|Can you create an object directly using new on an abstract class?|B|Yes always//No//Only inside main//Only if static
+MCQ|String immutability|Strings|Java|EASY|Which class creates mutable character sequences without synchronization?|C|String//StringBuffer//StringBuilder//CharSequence
+MCQ|String pool comparison|Strings|Java|MEDIUM|What does s1 == s2 compare for String objects?|B|Character content//Object references//Hash codes//String lengths
+MCQ|Wrapper autoboxing|Basics|Java|EASY|Converting a primitive int to Integer automatically is called:|A|Autoboxing//Unboxing//Casting//Widening
+MCQ|Finally block execution|Exceptions|Java|MEDIUM|When does a finally block NOT execute?|D|When no exception occurs//When exception is caught//When return is inside try//When System.exit(0) is called
+MCQ|Checked exception example|Exceptions|Java|MEDIUM|Which of these is a checked exception in Java?|C|NullPointerException//ArithmeticException//IOException//ArrayIndexOutOfBoundsException
+MCQ|Throw vs Throws|Exceptions|Java|EASY|Which keyword declares that a method may pass an exception to its caller?|B|throw//throws//catch//raise
+MCQ|Unique elements collection|Collections|Java|EASY|Which collection does NOT allow duplicate elements?|C|ArrayList//LinkedList//HashSet//ArrayDeque
+MCQ|Sorted set implementation|Collections|Java|EASY|Which Set maintains elements in natural sorted order?|D|HashSet//LinkedHashSet//ArrayList//TreeSet
+MCQ|Insertion order map|Collections|Java|MEDIUM|Which Map preserves insertion order of keys?|B|HashMap//LinkedHashMap//TreeMap//Hashtable
+MCQ|PriorityQueue default order|Collections|Java|MEDIUM|By default, Java PriorityQueue acts as a:|A|Min-heap//Max-heap//FIFO queue//LIFO stack
+MCQ|ListIterator capability|Collections|Java|MEDIUM|Unlike Iterator, ListIterator supports:|C|Only forward traversal//Thread safety//Bidirectional traversal//Key-value lookup
+MCQ|Comparable method|Collections|Java|EASY|Which method must a class implement for Comparable?|A|compareTo//compare//equals//sort
+MCQ|Thread start vs run|Threads|Java|EASY|Which method starts a new thread of execution?|B|run()//start()//begin()//execute()
+MCQ|Releasing monitor lock|Threads|Java|MEDIUM|Which method makes a thread release the monitor lock and wait?|C|sleep()//yield()//wait()//join()
+MCQ|Thread join purpose|Threads|Java|MEDIUM|What does t.join() do when called by the main thread?|A|Main waits until t terminates//Terminates thread t//Pauses t forever//Makes t daemon
+MCQ|Daemon thread behavior|Threads|Java|MEDIUM|When all non-daemon threads finish, daemon threads:|D|Keep running forever//Throw InterruptedException//Become user threads//Are terminated when JVM exits
+MCQ|Thread state after new|Threads|Java|EASY|What is the state of a Thread object before start() is called?|A|NEW//RUNNABLE//WAITING//TERMINATED
+MCQ|Synchronized keyword|Threads|Java|MEDIUM|What does synchronized prevent in multithreading?|B|Deadlock//Race condition//Context switching//Thread creation
+MCQ|JDBC driver class|JDBC|Java|EASY|Which interface represents an active database connection in JDBC?|C|DriverManager//Statement//Connection//ResultSet
+MCQ|JDBC INSERT execution|JDBC|Java|EASY|Which JDBC method runs an INSERT, UPDATE, or DELETE query?|C|executeQuery()//runQuery()//executeUpdate()//getResultSet()
+MCQ|PreparedStatement benefit|JDBC|Java|MEDIUM|Why is PreparedStatement preferred over Statement?|A|Prevents SQL injection and precompiles SQL//Needs no Connection//Auto-commits DDL//Works without SQL
+MCQ|JDBC transaction commit|JDBC|Java|HARD|To group multiple SQL updates into one atomic transaction in JDBC, set:|B|setReadOnly(true)//setAutoCommit(false)//setHoldability(0)//close()
+MCQ|Functional interface count|Streams|Java|EASY|How many abstract methods can a @FunctionalInterface have?|A|Exactly one//At least two//Zero//Unlimited
+MCQ|Lambda operator|Streams|Java|EASY|Which token separates parameters and body in a Java lambda?|C|:://=>//->//@
+MCQ|Stream lazy evaluation|Streams|Java|MEDIUM|When do intermediate Stream operations like filter() and map() execute?|D|Immediately when called//During compilation//Inside garbage collection//When a terminal operation runs
+MCQ|Stream pagination methods|Streams|Java|MEDIUM|Which pair of Stream methods is used for pagination?|B|filter and map//skip and limit//distinct and sorted//peek and count
+MCQ|Method reference operator|Streams|Java|EASY|Which operator is used for method references like System.out::println?|A|:://->//..//&&
+MCQ|Generics diamond operator|Generics|Java|EASY|Which syntax uses the diamond operator introduced in Java 7?|C|List<String> l = new ArrayList<String>();//List l = new ArrayList();//List<String> l = new ArrayList<>();//List<> l = new ArrayList<String>();
+MCQ|Generics upper bound|Generics|Java|MEDIUM|How do you restrict a generic type T to subclasses of Number?|B|<T super Number>//<T extends Number>//<T implements Number>//<T : Number>
+MCQ|Generics wildcard read|Generics|Java|HARD|Which wildcard accepts List<Integer> and List<Double>?|A|List<? extends Number>//List<Number>//List<? super Integer>//List<Object>
+MCQ|Byte vs Character stream|FileIO|Java|EASY|Which class reads raw bytes from a file?|D|FileReader//BufferedReader//PrintWriter//FileInputStream
+MCQ|Character file writer|FileIO|Java|EASY|Which class writes character data directly to a text file?|B|FileOutputStream//FileWriter//DataOutputStream//ObjectInputStream
+MCQ|StreamTokenizer constant|FileIO|Java|MEDIUM|In StreamTokenizer, what does TT_NUMBER indicate?|C|End of file//A word token//A numeric token//End of line
+MCQ|Try-with-resources requirement|FileIO|Java|MEDIUM|Resources declared in try(...) must implement:|A|AutoCloseable//Serializable//Comparable//Cloneable
+MCQ|SQL HAVING clause|DBMS|SQL|EASY|Which SQL clause filters groups created by GROUP BY?|B|WHERE//HAVING//ORDER BY//DISTINCT
+MCQ|First Normal Form|DBMS|SQL|MEDIUM|First Normal Form (1NF) requires that each column contains:|C|Only integers//Foreign keys//Atomic indivisible values//Null values
+MCQ|Foreign key cascade|DBMS|SQL|MEDIUM|What does ON DELETE CASCADE do on a foreign key?|A|Deletes child rows when parent row is deleted//Blocks parent deletion//Sets child PK to 0//Drops the table
+MCQ|SQL LEFT JOIN|DBMS|SQL|EASY|A LEFT JOIN returns:|D|Only matching rows//Only unmatched right rows//Cartesian product//All left rows and matching right rows
+MCQ|SQL aggregate NULLs|DBMS|SQL|MEDIUM|Which function counts all rows including rows with NULL columns?|B|COUNT(column)//COUNT(*)//SUM(column)//AVG(column)
+MCQ|Database View purpose|DBMS|SQL|EASY|What is a SQL VIEW?|C|A physical backup file//A primary key constraint//A saved virtual table based on a query//An index type
+MCQ|Database Trigger timing|DBMS|SQL|MEDIUM|A SQL trigger fires automatically in response to:|A|INSERT, UPDATE, or DELETE events//User login//SELECT queries//Server reboot
+MCQ|B-Tree Index benefit|DBMS|SQL|MEDIUM|What is the main purpose of creating a SQL INDEX on a column?|D|Encrypt data//Compress disk space//Enforce 3NF//Speed up WHERE and JOIN lookups
+MCQ|Binary search complexity|DSA|General|EASY|What is the worst-case time complexity of binary search?|B|O(n)//O(log n)//O(n log n)//O(1)
+MCQ|HashMap average lookup|DSA|General|EASY|What is the average time complexity of HashMap.get(key)?|A|O(1)//O(log n)//O(n)//O(n^2)
+MCQ|Stack LIFO structure|DSA|General|EASY|Which data structure follows Last-In First-Out (LIFO)?|C|Queue//PriorityQueue//Stack//LinkedHashSet
+CODING|Sum of Two Numbers|Basics|Java|EASY|Read two integers a and b from stdin and print their sum.|Scanner//nextInt|
+CODING|Even or Odd|Basics|Java|EASY|Read an integer n from stdin. Print EVEN if divisible by 2, else ODD.|Scanner//%|
+CODING|Maximum of Three|Basics|Java|EASY|Read three integers a, b, c from stdin and print the largest.|Scanner//nextInt|
+CODING|Factorial of N|Basics|Java|EASY|Read a non-negative integer n (0 <= n <= 20) and print n!.|for//*|
+CODING|Leap Year Check|Basics|Java|EASY|Read a year y. Print YES if it is a leap year, else NO.|%//400|
+CODING|Multiplication Table Sum|Basics|Java|EASY|Read integer n and print the sum of n*1 + n*2 + ... + n*10.|for//+|
+CODING|Power A to B|Basics|Java|EASY|Read two non-negative integers a and b, and print a raised to power b as integer/long.|for//*|
+CODING|Sum of N Natural Numbers|Basics|Java|EASY|Read integer n and print the sum 1 + 2 + ... + n.|Scanner//nextInt|
+CODING|Count Digits|Math|Java|EASY|Read a positive integer n and print how many digits it has.|while//10|
+CODING|Sum of Digits|Math|Java|EASY|Read a non-negative integer n and print the sum of its digits.|%//10|
+CODING|Reverse an Integer|Math|Java|EASY|Read a positive integer n and print its digits reversed (no leading zeros).|%//10|
+CODING|Prime Number Check|Math|Java|MEDIUM|Read an integer n. Print PRIME if n is prime, else NOT PRIME.|for//%|
+CODING|GCD of Two Numbers|Math|Java|MEDIUM|Read two positive integers a and b and print their Greatest Common Divisor.|%//while|
+CODING|LCM of Two Numbers|Math|Java|MEDIUM|Read two positive integers a and b and print their Least Common Multiple.|gcd/%|
+CODING|Nth Fibonacci Number|Math|Java|MEDIUM|Read integer n (0-indexed: F(0)=0, F(1)=1) and print F(n).|for//+|
+CODING|Armstrong Number Check|Math|Java|MEDIUM|Read a 3-digit integer n. Print YES if sum of cubes of digits equals n, else NO.|%//10|
+CODING|Decimal to Binary|Math|Java|MEDIUM|Read a non-negative integer n and print its binary representation.|Integer.toBinaryString/%|
+CODING|Binary to Decimal|Math|Java|MEDIUM|Read a binary string s and print its decimal integer value.|Integer.parseInt/2|
+CODING|Reverse a String|Strings|Java|EASY|Read a single word string s and print it reversed.|StringBuilder/charAt|
+CODING|Palindrome String|Strings|Java|EASY|Read a word s. Print YES if s is a palindrome (case-sensitive), else NO.|charAt/reverse|
+CODING|Count Vowels|Strings|Java|EASY|Read a line of text and print the count of vowels (a, e, i, o, u, case-insensitive).|charAt//toLowerCase|
+CODING|Word Count in Line|Strings|Java|EASY|Read a full line of text and print the number of words separated by spaces.|split|
+CODING|Toggle Case|Strings|Java|MEDIUM|Read a single word s and print it with lowercase converted to uppercase and vice versa.|Character|
+CODING|Check Anagram|Strings|Java|MEDIUM|Read two lowercase words a and b. Print YES if they are anagrams, else NO.|Arrays.sort/toCharArray|
+CODING|Remove Duplicate Characters|Strings|Java|MEDIUM|Read a word s and print it keeping only the first occurrence of each character.|LinkedHashSet/indexOf|
+CODING|Longest Word in Sentence|Strings|Java|MEDIUM|Read a full line sentence and print the first longest word.|split//length|
+CODING|Count Substring Occurrences|Strings|Java|MEDIUM|Read string s on line 1 and target word t on line 2. Print non-overlapping count of t in s.|indexOf|
+CODING|First Non-Repeating Char|Strings|Java|HARD|Read a word s and print the first character that appears once, or NONE if all repeat.|LinkedHashMap/count|
+CODING|Array Sum|Arrays|Java|EASY|Read n followed by n integers. Print their sum.|int[]//for|
+CODING|Maximum in Array|Arrays|Java|EASY|Read n followed by n integers. Print the maximum element.|int[]//for|
+CODING|Count Even in Array|Arrays|Java|EASY|Read n followed by n integers. Print how many are even.|int[]//% 2|
+CODING|Linear Search Index|Arrays|Java|EASY|Read n, then n integers, then target x. Print 0-based first index of x, or -1.|int[]//for|
+CODING|Check If Array Sorted|Arrays|Java|EASY|Read n followed by n integers. Print YES if non-decreasing, else NO.|int[]//for|
+CODING|Second Largest Element|Arrays|Java|MEDIUM|Read n (n >= 2) followed by n distinct integers. Print the second largest.|int[]//for|
+CODING|Reverse Array Print|Arrays|Java|EASY|Read n followed by n integers. Print them in reverse order separated by single spaces.|int[]//for|
+CODING|Rotate Array Left by K|Arrays|Java|MEDIUM|Read n, then n integers, then k. Print the array rotated left by k positions (space-separated).|%//int[]|
+CODING|Move Zeros to End|Arrays|Java|MEDIUM|Read n followed by n integers. Move all 0s to the end preserving order of non-zeros; print space-separated.|int[]//for|
+CODING|Missing Number 1 to N|Arrays|Java|MEDIUM|Read n, followed by n-1 distinct integers from 1..n. Print the missing integer.|sum|
+CODING|Sort Array Ascending|Arrays|Java|EASY|Read n followed by n integers. Print them sorted ascending, space-separated.|Arrays.sort/for|
+CODING|Binary Search Sorted Array|Arrays|Java|MEDIUM|Read n, then n sorted integers, then target x. Print 0-based index of x, or -1.|while//mid|
+CODING|Matrix Row Sums|Arrays|Java|MEDIUM|Read r and c, then r*c integers of a 2D matrix. Print the sum of each row separated by spaces.|int[][]|
+CODING|Matrix Main Diagonal Sum|Arrays|Java|MEDIUM|Read n, then n*n integers of a square matrix. Print the sum of the main diagonal.|int[][]|
+CODING|Matrix Transpose|Arrays|Java|MEDIUM|Read r and c, then r*c integers. Print the transpose matrix (c rows, r cols, space-separated per line).|int[][]|
+CODING|Count Distinct Elements|Collections|Java|EASY|Read n followed by n integers. Print the number of unique integers using a Set.|HashSet|
+CODING|Valid Parentheses|Collections|Java|HARD|Read a string of brackets ()[]{}. Print YES if balanced, else NO.|ArrayDeque/Stack|
+CODING|Most Frequent Integer|Collections|Java|MEDIUM|Read n followed by n integers. Print the integer with highest frequency (smallest if tie).|TreeMap/HashMap|
+CODING|Merge Two Sorted Lists|Collections|Java|MEDIUM|Read n, then n sorted ints; read m, then m sorted ints. Print all merged sorted, space-separated.|while/Collections.sort|
+CODING|Two Sum Exists|Collections|Java|MEDIUM|Read n, then n integers, then target k. Print YES if any two elements sum to k, else NO.|HashSet|
+CODING|Safe Division Exception|Exceptions|Java|EASY|Read two integers a and b. Print a/b using integer division, or ERROR if b is 0.|try//catch|
+CODING|Sum of Even Squares|Streams|Java|MEDIUM|Read n followed by n integers. Print the sum of squares of the even numbers.|stream/filter|
+APTITUDE|Speed of a train|Aptitude|General|EASY|A train 120 m long passes a pole in 6 seconds. What is its speed in m/s?|20.0|
+APTITUDE|Train km/h to m/s|Aptitude|General|EASY|Convert 72 km/h into m/s.|20.0|
+APTITUDE|Train crossing platform|Aptitude|General|MEDIUM|A 150 m train runs at 54 km/h. How many seconds will it take to cross a 300 m platform?|30.0|
+APTITUDE|Relative speed opposite|Aptitude|General|MEDIUM|Two cars start 300 km apart and move toward each other at 40 km/h and 60 km/h. After how many hours do they meet?|3.0|
+APTITUDE|Average speed round trip|Aptitude|General|HARD|A car goes from A to B at 40 km/h and returns at 60 km/h. What is the average speed in km/h?|48.0|
+APTITUDE|Work and time together|Aptitude|General|MEDIUM|A finishes a job in 12 days and B in 18 days. Working together, how many days do they need?|7.2|
+APTITUDE|Work and time 3 people|Aptitude|General|MEDIUM|A, B, and C can finish a work in 10, 12, and 15 days respectively. Together, in how many days will they finish?|4.0|
+APTITUDE|Pipes and cisterns|Aptitude|General|MEDIUM|Pipe A fills a tank in 6 hours and Pipe B empties it in 12 hours. If both open, hours to fill the tank?|12.0|
+APTITUDE|Men days work|Aptitude|General|EASY|If 8 workers build a wall in 15 days, how many days will 12 workers take at the same rate?|10.0|
+APTITUDE|Basic percentage|Aptitude|General|EASY|What is 15% of 400?|60.0|
+APTITUDE|Percentage increase|Aptitude|General|EASY|A salary of 25000 increases by 20%. What is the new salary?|30000.0|
+APTITUDE|Successive discount|Aptitude|General|MEDIUM|An item marked at 1000 has successive discounts of 20% and 10%. What is the final price?|720.0|
+APTITUDE|Pass percentage marks|Aptitude|General|MEDIUM|A student scores 180 marks and fails by 20 marks. If pass mark is 40%, what are maximum marks?|500.0|
+APTITUDE|Price rise consumption|Aptitude|General|HARD|If price of sugar rises by 25%, by what percent must consumption decrease to keep expenditure same?|20.0|
+APTITUDE|Profit percent|Aptitude|General|EASY|An item bought for 400 is sold for 500. What is the profit percentage?|25.0|
+APTITUDE|Loss percent|Aptitude|General|EASY|An item bought for 800 is sold for 680. What is the loss percentage?|15.0|
+APTITUDE|Find cost price|Aptitude|General|MEDIUM|By selling a watch for 1150, a shopkeeper gains 15%. What was its cost price?|1000.0|
+APTITUDE|Marked price discount profit|Aptitude|General|HARD|Cost price is 500. A trader marks it up by 40% and gives a 10% discount. What is the selling price?|630.0|
+APTITUDE|Simple interest basic|Aptitude|General|EASY|Find the simple interest on 5000 at 8% per annum for 3 years.|1200.0|
+APTITUDE|Simple interest rate|Aptitude|General|MEDIUM|At what annual rate % will 4000 earn 1000 simple interest in 5 years?|5.0|
+APTITUDE|Compound interest 2 years|Aptitude|General|MEDIUM|Find the compound interest on 10000 at 10% per annum for 2 years compounded annually.|2100.0|
+APTITUDE|CI vs SI difference|Aptitude|General|HARD|What is the difference between CI and SI on 5000 at 10% per annum for 2 years?|50.0|
+APTITUDE|Simple ratio split|Aptitude|General|EASY|Divide 600 in the ratio 2:3. What is the larger share?|360.0|
+APTITUDE|Combined ratio A:B:C|Aptitude|General|MEDIUM|If A:B = 2:3 and B:C = 4:5, and C = 45, what is A?|24.0|
+APTITUDE|Fourth proportional|Aptitude|General|EASY|Find the fourth proportional to 4, 9, and 12.|27.0|
+APTITUDE|Average of 5 numbers|Aptitude|General|EASY|The average of 5 numbers is 24. If 4 numbers are 20, 22, 26, 28, what is the 5th number?|24.0|
+APTITUDE|Replaced member average|Aptitude|General|MEDIUM|Average weight of 10 students increases by 1.5 kg when a 40 kg student is replaced. Weight of new student?|55.0|
+APTITUDE|Average of first N odds|Aptitude|General|EASY|What is the average of the first 15 positive odd numbers?|15.0|
+APTITUDE|Present age ratio|Aptitude|General|MEDIUM|Ratio of A and B ages is 3:4. Sum of their ages is 56. What is A age?|24.0|
+APTITUDE|Father and son age|Aptitude|General|MEDIUM|A father is 3 times as old as his son. In 12 years he will be twice as old. Sons present age?|12.0|
+APTITUDE|Coin probability|Aptitude|General|EASY|Two fair coins are tossed. Probability of getting at least one head (in decimal)?|0.75|
+APTITUDE|Dice sum 7 probability|Aptitude|General|MEDIUM|Two dice are rolled. Probability of getting sum 7 as a decimal rounded to 2 places (e.g. 0.17)?|0.17|
+APTITUDE|Card king probability|Aptitude|General|EASY|From a 52-card deck, probability of drawing a King? Round to 2 decimals (e.g. 0.08).|0.08|
+APTITUDE|Permutation of word|Aptitude|General|MEDIUM|How many distinct arrangements can be made of the letters of the word CAT?|6.0|
+APTITUDE|Combination team selection|Aptitude|General|MEDIUM|In how many ways can a committee of 2 be chosen from 6 people?|15.0|
+APTITUDE|Handshake problem|Aptitude|General|MEDIUM|10 people at a meeting shake hands once with each other. Total handshakes?|45.0|
+APTITUDE|Number series squares|Aptitude|General|EASY|Find the next number in the series: 4, 9, 16, 25, 36, ?|49.0|
+APTITUDE|Number series diff|Aptitude|General|EASY|Find the next number: 3, 7, 13, 21, 31, ?|43.0|
+APTITUDE|Number series geometric|Aptitude|General|MEDIUM|Find the next number: 5, 15, 45, 135, ?|405.0|
+APTITUDE|Boat downstream speed|Aptitude|General|EASY|A boat rows at 12 km/h in still water and stream flows at 3 km/h. How many km downstream in 2 hours?|30.0|
+APTITUDE|Boat upstream time|Aptitude|General|MEDIUM|Boat speed in still water is 14 km/h, stream is 4 km/h. Hours needed to go 40 km upstream?|4.0|
+APTITUDE|Mixture water added|Aptitude|General|HARD|A 40 L mixture has 10% water and 90% milk. How many liters of water must be added to make water 20%?|5.0|
+APTITUDE|Partnership profit share|Aptitude|General|MEDIUM|A invests 3000 and B invests 5000 for 1 year. Total profit is 1600. What is B share?|1000.0|
+APTITUDE|Clock angle at 3:00|Aptitude|General|EASY|What is the smaller angle in degrees between hour and minute hands at 3:00?|90.0|
+APTITUDE|HCF of two numbers|Aptitude|General|EASY|What is the HCF (GCD) of 36 and 84?|12.0|
+APTITUDE|LCM from HCF and product|Aptitude|General|MEDIUM|Product of two numbers is 432 and their HCF is 6. What is their LCM?|72.0|
+APTITUDE|Remainder theorem basic|Aptitude|General|EASY|What is the remainder when 125 is divided by 9?|8.0|
+APTITUDE|Rectangle area from perimeter|Aptitude|General|EASY|A rectangle has length 12 cm and perimeter 40 cm. What is its area in sq cm?|96.0|
+APTITUDE|Square diagonal area|Aptitude|General|MEDIUM|If the side of a square is 9 cm, what is its area in sq cm?|81.0|
+APTITUDE|Percentage of marks|Aptitude|General|EASY|A student scored 420 out of 600. What is the percentage?|70.0|

@@ -105,7 +105,7 @@ public class CareerService {
             br.readLine();
             String line;
             while ((line = br.readLine()) != null) {
-                if (line.isBlank()) continue;
+                if (line.trim().isEmpty()) continue;
                 String[] f = line.split("\\|", -1);
                 if (f.length < 7) continue;
                 try {
