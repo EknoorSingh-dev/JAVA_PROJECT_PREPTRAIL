@@ -57,7 +57,13 @@ case "5" -> showProfile();
             if (name.equalsIgnoreCase("exit")) return false;
             try {
                 if (name.equalsIgnoreCase("new")) {
-                    auth.register(Util.readNonEmpty("Choose a username: "), Util.readNonEmpty("Choose a password: "));
+                    String username = Util.readNonEmpty("Choose a username: ");
+String password = Util.readNonEmpty("Choose a password: ");
+
+System.out.println("Password Strength: " + checkPasswordStrength(password));
+
+auth.register(username, password);
+
                     System.out.println("Account created. Please login.");
                 } else {
                     currentUser = auth.login(name, Util.readLine("Password: "));
@@ -70,6 +76,19 @@ System.out.println("Welcome, " + currentUser.getUsername() + "!");
             }
         }
     }
+    static String checkPasswordStrength(String password) {
+    int score = 0;
+
+    if (password.length() >= 8) score++;
+    if (password.matches(".*[A-Z].*")) score++;
+    if (password.matches(".*[a-z].*")) score++;
+    if (password.matches(".*[0-9].*")) score++;
+    if (password.matches(".*[^a-zA-Z0-9\\s].*")) score++;
+
+    if (score <= 2) return "Weak";
+    if (score <= 4 || password.length() < 8) return "Medium";
+    return "Strong";
+}
     static void showProfile() {
     System.out.println("\n========== MY PROFILE ==========");
     System.out.println("Username     : " + currentUser.getUsername());
