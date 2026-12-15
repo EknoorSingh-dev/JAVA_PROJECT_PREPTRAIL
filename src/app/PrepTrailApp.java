@@ -31,7 +31,7 @@ System.out.println("========================================");
         try {
             if (!login()) return;
             while (true) {
-                System.out.println("\nMain Menu (" + currentUser.getUsername() + ")\n1) Practice Module\n2) Interview & Career Module\n3) Logout\n4) Exit");
+                System.out.println("\nMain Menu (" + currentUser.getUsername() + ")\n1) Practice Module\n2) Interview & Career Module\n3) Logout\n4) Exit\n5) My Profile");
                 switch (Util.readLine("Choice: ")) {
                     case "1" -> PracticeModule.start();
                     case "2" -> InterviewModule.start();
@@ -40,7 +40,8 @@ System.out.println("========================================");
     System.out.println("Thank you for using PrepTrail!");
     return;
 }
-                    default -> System.out.println("Invalid choice. Please select an option from 1 to 4.");
+case "5" -> showProfile();
+                   default -> System.out.println("Invalid choice. Please select an option from 1 to 5.");
                 }
             }
         } catch (IllegalStateException e) {
@@ -69,6 +70,17 @@ System.out.println("Welcome, " + currentUser.getUsername() + "!");
             }
         }
     }
+    static void showProfile() {
+    System.out.println("\n========== MY PROFILE ==========");
+    System.out.println("Username     : " + currentUser.getUsername());
+    System.out.println("Role         : " + (currentUser.isAdmin() ? "ADMIN" : "STUDENT"));
+    System.out.println("Total Points : " + currentUser.getPoints());
+    System.out.println("Daily Streak : " + currentUser.getStreak());
+    System.out.println("Bookmarks    : " + currentUser.getBookmarks().size());
+    System.out.println("Last Active  : " + 
+        (currentUser.getLastActive() == null ? "Not recorded" : currentUser.getLastActive()));
+    System.out.println("================================");
+}
 
     static void showLeaderboard() {
         System.out.println("\n--- Leaderboard ---");
