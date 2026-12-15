@@ -16,9 +16,18 @@ public class InterviewModule {
     static void start() {
         User user = PrepTrailApp.currentUser;
         while (true) {
-            System.out.println("\n--- Interview & Career Module ---");
+            System.out.println("\n----------------------------------------");
+System.out.println("        INTERVIEW & CAREER MODULE");
+System.out.println("----------------------------------------");
             if (user.isAdmin()) System.out.println("1. Add interview question   2. View question bank\n3. Leaderboard              4. Back");
-            else System.out.println("1. Start mock interview   2. Interview history   3. Resume analyzer\n4. Leaderboard            5. My dashboard        6. Back");
+            else System.out.println(
+    "1. Start mock interview\n" +
+    "2. Interview history\n" +
+    "3. Resume analyzer\n" +
+    "4. Leaderboard\n" +
+    "5. My dashboard\n" +
+    "6. Back"
+);
             String c = Util.readLine("Choice: ");
             try {
                 if (user.isAdmin()) {
@@ -66,13 +75,21 @@ public class InterviewModule {
             late[i] = timer.isTimeUp();
         }
         InterviewSession s = PrepTrailApp.interviews.evaluate(PrepTrailApp.currentUser, type, qs, answers, late);
-        System.out.println("\n--- Interview result ---\n" + s.getDetails());
-        System.out.println("OVERALL: " + s.getScore() + "/100  (+" + (int) (s.getScore() / 2) + " points)");
+       System.out.println("\n----------------------------------------");
+System.out.println("             INTERVIEW RESULT");
+System.out.println("----------------------------------------");
+System.out.println(s.getDetails());
+System.out.println("----------------------------------------");
+System.out.println("Overall Score : " + s.getScore() + "/100");
+System.out.println("Points Earned : +" + (int) (s.getScore() / 2));
+System.out.println("----------------------------------------");
     }
 
     static void history() {
         ArrayList<InterviewSession> list = PrepTrailApp.interviews.historyFor(PrepTrailApp.currentUser);
-        System.out.println("\n--- Interview history ---");
+        System.out.println("\n----------------------------------------");
+System.out.println("             INTERVIEW HISTORY");
+System.out.println("----------------------------------------");
         if (list.isEmpty()) { System.out.println("None yet."); return; }
         list.forEach(s -> System.out.println("#" + s.getId() + "  " + s.getType() + "  " + s.getScore() + "/100  " + s.getTime()));
         int id = Util.readInt("Open session # for details (0 = back): ", 0, 100000);

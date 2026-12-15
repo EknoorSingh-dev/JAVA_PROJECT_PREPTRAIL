@@ -19,8 +19,9 @@ public class PrepTrailApp {
     static User currentUser;
 
     public static void main(String[] args) {
-        System.out.println("========================================");
-System.out.println("       PREPTRAIL - CAREER PREP");
+System.out.println("\n========================================");
+System.out.println("          PREPTRAIL");
+System.out.println("       CAREER PREPARATION");
 System.out.println("========================================");
         System.out.println(DatabaseManager.getMessage());
         auth = new AuthService();
@@ -31,7 +32,17 @@ System.out.println("========================================");
         try {
             if (!login()) return;
             while (true) {
-                System.out.println("\nMain Menu (" + currentUser.getUsername() + ")\n1) Practice Module\n2) Interview & Career Module\n3) Logout\n4) Exit\n5) My Profile");
+                System.out.println("\n----------------------------------------");
+System.out.println("               MAIN MENU");
+System.out.println("----------------------------------------");
+System.out.println("Logged in as: " + currentUser.getUsername());
+System.out.println();
+System.out.println("1) Practice Module");
+System.out.println("2) Interview & Career Module");
+System.out.println("3) Logout");
+System.out.println("4) Exit");
+System.out.println("5) My Profile");
+System.out.println("----------------------------------------");
                 switch (Util.readLine("Choice: ")) {
                     case "1" -> PracticeModule.start();
                     case "2" -> InterviewModule.start();
@@ -90,7 +101,9 @@ System.out.println("Welcome, " + currentUser.getUsername() + "!");
     return "Strong";
 }
     static void showProfile() {
-    System.out.println("\n========== MY PROFILE ==========");
+System.out.println("\n----------------------------------------");
+System.out.println("               MY PROFILE");
+System.out.println("----------------------------------------");
     System.out.println("Username     : " + currentUser.getUsername());
     System.out.println("Role         : " + (currentUser.isAdmin() ? "ADMIN" : "STUDENT"));
     System.out.println("Total Points : " + currentUser.getPoints());

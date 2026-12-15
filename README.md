@@ -13,3 +13,35 @@ Java console application for placement preparation with MySQL (JDBC), practice p
 
 - Admin: `admin` / `admin123`
 - Student: `student1` / `student123`, `student2` / `student123`
+
+## Features
+
+- Student and Admin Login
+- Practice Problems (MCQ, Coding and Aptitude)
+- Problem Filtering and Sorting
+- Mock Interview System
+- Resume Analysis
+- Student Progress Tracking
+- Bookmarks and Leaderboard
+- Multithreaded Evaluation
+- MySQL Database Integration
+
+## Technologies Used
+
+- Java
+- JDBC
+- MySQL
+- Object-Oriented Programming
+- Multithreading
+
+## Project Structure
+
+- app: Main application and console modules
+- dao: Database operations
+- model: Application data classes
+- service: Business logic
+- exceptions: Custom exceptions
+- threads: Multithreading implementation
+- util: Utility classes
+- strategy: Scoring strategies
+- comparators: Sorting logic

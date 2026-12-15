@@ -18,11 +18,25 @@ public class PracticeModule {
     static void start() {
         User user = PrepTrailApp.currentUser;
         while (true) {
-            System.out.println("\n--- Practice Module ---");
+            System.out.println("\n----------------------------------------");
+System.out.println("             PRACTICE MODULE");
+System.out.println("----------------------------------------");
             if (user.isAdmin()) {
                 System.out.println("1. Browse problems     2. Add problem       3. Delete problem\n4. Filter / Search     5. Sort problems     6. Statistics & DBMS\n7. CSV Export/Import   8. Evaluator status  9. Back");
             } else {
-                System.out.println("1. Browse problems     2. Filter / Search   3. Sort problems\n4. Solve a problem     5. Unsolved list     6. Bookmark / unbookmark\n7. My bookmarks        8. My submissions    9. Weak-topic report\n10. Export my report   11. Back");
+                System.out.println(
+    "1. Browse problems\n" +
+    "2. Filter / Search\n" +
+    "3. Sort problems\n" +
+    "4. Solve a problem\n" +
+    "5. Unsolved list\n" +
+    "6. Bookmark / unbookmark\n" +
+    "7. My bookmarks\n" +
+    "8. My submissions\n" +
+    "9. Weak-topic report\n" +
+    "10. Export my report\n" +
+    "11. Back"
+);
             }
             String c = Util.readLine("Choice: ");
             try {
@@ -68,7 +82,10 @@ public class PracticeModule {
         int pageNum = 1;
         while (true) {
             Page<Problem> page = Page.of(list, pageNum, 15);
-            System.out.println("\nPage " + page.getPageNumber() + "/" + page.getTotalPages() + " (" + page.getTotalItems() + " total)");
+            System.out.println("\n----------------------------------------");
+System.out.println("Page " + page.getPageNumber() + "/" + page.getTotalPages());
+System.out.println("Total Problems: " + page.getTotalItems());
+System.out.println("----------------------------------------");
             for (Problem p : page.getItems()) {
                 String tag = user.isAdmin() ? "" : PrepTrailApp.practice.statusTag(user, p.getId());
                 if (user.getBookmarks().contains(p.getId())) tag += " *";
@@ -119,7 +136,11 @@ public class PracticeModule {
         Job job = PrepTrailApp.practice.submit(user, p, answer, timer.isTimeUp());
         Submission s = job.waitForResult();
         RunResult res = job.getRunResult();
-        System.out.println("\nVerdict: " + s.getStatus() + " (" + s.getPassedCases() + "/" + s.getTotalCases() + " cases)");
+        System.out.println("\n----------------------------------------");
+System.out.println("             SUBMISSION RESULT");
+System.out.println("----------------------------------------");
+System.out.println("Verdict       : " + s.getStatus());
+System.out.println("Test Cases    : " + s.getPassedCases() + "/" + s.getTotalCases());
         if (res != null && !res.details.isEmpty()) System.out.println(res.details);
         if (timer.isTimeUp()) System.out.println("Time limit exceeded");
         System.out.println("Points: +" + s.getPoints() + " (total " + user.getPoints() + ") | Streak: " + user.getStreak() + " day(s) | Thread: " + job.getGraderName());
