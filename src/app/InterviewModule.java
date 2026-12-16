@@ -87,6 +87,23 @@ System.out.println("----------------------------------------");
 System.out.println("             INTERVIEW HISTORY");
 System.out.println("----------------------------------------");
         if (list.isEmpty()) { System.out.println("None yet."); return; }
+        double total = 0;
+double highest = 0;
+
+for(InterviewSession s : list){
+    total += s.getScore();
+
+    if(s.getScore() > highest){
+        highest = s.getScore();
+    }
+}
+
+double average = total / list.size();
+
+System.out.println("\nTotal Interviews : " + list.size());
+System.out.println("Average Score    : " + String.format("%.2f", average));
+System.out.println("Highest Score    : " + highest + "/100");
+System.out.println("----------------------------------------");
         list.forEach(s -> System.out.println("#" + s.getId() + "  " + s.getType() + "  " + s.getScore() + "/100  " + s.getTime()));
         int id = Util.readInt("Open session # for details (0 = back): ", 0, 100000);
         list.stream().filter(s -> s.getId() == id).findFirst().ifPresent(s -> System.out.println(s.getDetails()));
