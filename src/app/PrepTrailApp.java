@@ -118,6 +118,20 @@ System.out.println("----------------------------------------");
     System.out.println("Username     : " + currentUser.getUsername());
     System.out.println("Role         : " + (currentUser.isAdmin() ? "ADMIN" : "STUDENT"));
     System.out.println("Total Points : " + currentUser.getPoints());
+    int points = currentUser.getPoints();
+
+if(points == 0){
+    System.out.println("Message      : Start practicing to earn your first points!");
+}
+else if(points < 100){
+    System.out.println("Message      : Good start! Keep practicing.");
+}
+else if(points < 500){
+    System.out.println("Message      : Great progress! Keep it up.");
+}
+else{
+    System.out.println("Message      : Excellent work! You are doing amazing.");
+}
     System.out.println("Daily Streak : " + currentUser.getStreak());
     System.out.println("Bookmarks    : " + currentUser.getBookmarks().size());
     System.out.println("Last Active  : " +
