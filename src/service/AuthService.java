@@ -18,7 +18,7 @@ public class AuthService {
 
     public User register(String username, String password) throws InvalidInputException {
         if (username.length() < 3) throw new InvalidInputException("Username must have at least 3 characters");
-        if (password.length() < 4) throw new InvalidInputException("Password must have at least 4 characters");
+        if (password.length() < 6) throw new InvalidInputException("Password must have at least 6 characters");
         if (users.containsKey(username)) throw new InvalidInputException("Username already exists");
         User u = new User(username, password, false, 0, null, 0);
         save(u);

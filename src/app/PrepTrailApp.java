@@ -70,6 +70,18 @@ System.out.println("========================================");
                     String username = Util.readNonEmpty("Choose a username: ");
 String password = Util.readNonEmpty("Choose a password: ");
 
+if(password.length()<6){
+    System.out.println("Error: Password must contain at least 6 characters.");
+    continue;
+}
+
+String confirmPassword = Util.readNonEmpty("Confirm your password: ");
+
+if(!password.equals(confirmPassword)){
+    System.out.println("Error: Passwords do not match. Try again.");
+    continue;
+}
+
 System.out.println("Password Strength: " + checkPasswordStrength(password));
 
 auth.register(username, password);
